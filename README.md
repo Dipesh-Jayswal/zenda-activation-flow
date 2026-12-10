@@ -403,7 +403,7 @@ Covers validator unit specs, modal component interaction/validation/tick specs, 
 
 Captured from the live running Angular + Spring Boot + MySQL application in Google Chrome:
 
-- **End-to-End Walkthrough Video (MP4, 23.8s)**: [zenda-activation-flow-demo.mp4](docs/zenda-activation-flow-demo.mp4) *(dashboard -> validation errors -> Cancel -> valid green ticks -> Activate Now -> MySQL persistence across browser refresh)*
+- **End-to-End Walkthrough Video (MP4, 24.4s)**: [zenda-activation-flow-demo.mp4](docs/zenda-activation-flow-demo.mp4) *(dashboard -> validation errors -> Cancel -> valid green ticks -> Activate Now -> MySQL persistence across browser refresh, with animated pointer arrows & caption guide)*
 - **Initial Mobile Dashboard**: [01-dashboard-initial-mobile.png](docs/screenshots/01-dashboard-initial-mobile.png)
 - **Modal Validation Errors**: [02-modal-validation-errors.png](docs/screenshots/02-modal-validation-errors.png)
 - **Modal Valid Inputs & Green Ticks**: [03-modal-valid-ticks.png](docs/screenshots/03-modal-valid-ticks.png)

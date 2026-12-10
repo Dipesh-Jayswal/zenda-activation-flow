@@ -34,13 +34,20 @@ public class DashboardMapper {
                 school.getCode(),
                 school.getLogoUrl()
         );
+        Long schoolId = feeDetail.getSchool() != null
+                ? feeDetail.getSchool().getId()
+                : (school != null ? school.getId() : null);
         FeeDetailDto feeDto = new FeeDetailDto(
                 feeDetail.getId(),
+                schoolId,
                 feeDetail.getAnnualFee(),
                 feeDetail.getCurrency(),
                 feeDetail.getInterestRate(),
                 feeDetail.getCreditLineLabel(),
-                feeDetail.getPromoHeadline()
+                feeDetail.getPromoHeadline(),
+                feeDetail.getOfferCode(),
+                feeDetail.getBannerImageUrl(),
+                feeDetail.isActive()
         );
         ActivationStatus status = activationOpt
                 .map(Activation::getStatus)

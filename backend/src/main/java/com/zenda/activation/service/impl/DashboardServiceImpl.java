@@ -46,10 +46,13 @@ public class DashboardServiceImpl implements DashboardService {
         Student student = studentRepository.findWithSchoolById(studentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Student not found with id: " + studentId));
 
-        FeeDetail feeDetail = feeDetailRepository.findByStudentId(studentId)
-                .orElseThrow(() -> new ResourceNotFoundException("Fee details not found for student id: " + studentId));
+        FeeDetail feeDetail = feeDetailRepository.findFirstByStudentIdAndActiveTrue(studentId)
+                .or(() -> feeDetailRepository.findFirstBySchoolIdAndActiveTrueOrderByIdAsc(student.getSchool().getId()))
+                .orElseThrow(() -> new ResourceNotFoundException("Active fee offer not found for student id: " + studentId));
 
-        Optional<Activation> activation = activationRepository.findByStudentId(studentId);
+        Optional<Activation> activation = activationRepository
+                .findByStudentIdAndFeeDetailId(studentId, feeDetail.getId())
+                .or(() -> activationRepository.findByStudentId(studentId));
         return dashboardMapper.toDashboardResponse(student, feeDetail, activation);
     }
 }

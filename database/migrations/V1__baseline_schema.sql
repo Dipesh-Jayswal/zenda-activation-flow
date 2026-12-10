@@ -1,0 +1,73 @@
+-- ============================================================================
+-- Migration: V1__baseline_schema.sql
+-- Description: Initial baseline schema for Zenda Activate Now Assessment
+-- Target: MySQL 8.0+
+-- ============================================================================
+
+CREATE DATABASE IF NOT EXISTS zenda_activation
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+USE zenda_activation;
+
+CREATE TABLE IF NOT EXISTS schools (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    name VARCHAR(150) NOT NULL,
+    code VARCHAR(50) NOT NULL,
+    logo_url VARCHAR(255) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_schools_code (code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS students (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    school_id BIGINT NOT NULL,
+    full_name VARCHAR(150) NOT NULL,
+    grade VARCHAR(100) NOT NULL,
+    avatar_url VARCHAR(255) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_students_school_id (school_id),
+    CONSTRAINT fk_students_school
+        FOREIGN KEY (school_id) REFERENCES schools (id)
+        ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS fee_details (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    student_id BIGINT NOT NULL,
+    annual_fee DECIMAL(12, 2) NOT NULL,
+    currency VARCHAR(10) NOT NULL DEFAULT 'INR',
+    interest_rate DECIMAL(5, 2) NOT NULL DEFAULT 0.00,
+    credit_line_label VARCHAR(150) NOT NULL,
+    promo_headline VARCHAR(200) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_fee_details_student_id (student_id),
+    CONSTRAINT fk_fee_details_student
+        FOREIGN KEY (student_id) REFERENCES students (id)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS activations (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    student_id BIGINT NOT NULL,
+    name_as_per_pan VARCHAR(150) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    email VARCHAR(150) NOT NULL,
+    pan VARCHAR(20) NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'ACTIVATED',
+    activated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_activations_student_id (student_id),
+    KEY idx_activations_status (status),
+    CONSTRAINT fk_activations_student
+        FOREIGN KEY (student_id) REFERENCES students (id)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

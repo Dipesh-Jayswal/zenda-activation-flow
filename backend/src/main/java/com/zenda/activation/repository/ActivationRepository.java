@@ -10,5 +10,9 @@ public interface ActivationRepository extends JpaRepository<Activation, Long> {
 
     Optional<Activation> findByStudentId(Long studentId);
 
+    Optional<Activation> findByStudentIdAndFeeDetailId(Long studentId, Long feeDetailId);
+
     boolean existsByStudentId(Long studentId);
+
+    boolean existsByStudentIdAndFeeDetailId(Long studentId, Long feeDetailId);
 }

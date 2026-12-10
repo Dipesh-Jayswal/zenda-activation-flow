@@ -9,12 +9,13 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.time.Instant;
 
 /**
- * Persisted credit-line activation record for a student.
+ * Persisted credit-line activation record for a student and selected offer.
  */
 @Entity
 @Table(name = "activations")
@@ -28,6 +29,10 @@ public class Activation extends BaseAuditEntity {
     @JoinColumn(name = "student_id", nullable = false, unique = true)
     private Student student;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "fee_detail_id", nullable = false)
+    private FeeDetail feeDetail;
+
     @Column(name = "name_as_per_pan", nullable = false, length = 150)
     private String nameAsPerPan;
 
@@ -37,7 +42,7 @@ public class Activation extends BaseAuditEntity {
     @Column(name = "email", nullable = false, length = 150)
     private String email;
 
-    @Column(name = "pan", nullable = false, length = 20)
+    @Column(name = "pan", nullable = false, length = 255)
     private String pan;
 
     @Enumerated(EnumType.STRING)
@@ -61,6 +66,14 @@ public class Activation extends BaseAuditEntity {
 
     public void setStudent(Student student) {
         this.student = student;
+    }
+
+    public FeeDetail getFeeDetail() {
+        return feeDetail;
+    }
+
+    public void setFeeDetail(FeeDetail feeDetail) {
+        this.feeDetail = feeDetail;
     }
 
     public String getNameAsPerPan() {

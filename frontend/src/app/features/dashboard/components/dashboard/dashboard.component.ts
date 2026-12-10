@@ -163,10 +163,30 @@ export class DashboardComponent implements OnInit {
           }
           this.isModalOpen = false;
           this.successMessage = response.message || 'Credit line activated successfully.';
+          this.refreshDashboardFromApi();
         },
         error: (err: ApiErrorResponse) => {
           this.modalApiError = err?.message || 'Activation failed. Please verify your details and try again.';
           this.modalFieldErrors = err?.fieldErrors || {};
+        }
+      });
+  }
+
+  private refreshDashboardFromApi(): void {
+    const refresh$ = this.dashboardService.getDashboard(this.studentId);
+    if (!refresh$) {
+      return;
+    }
+
+    refresh$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (freshDashboard) => {
+          this.dashboard = freshDashboard;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          // Keep confirmed activation state visible if background refresh fails transiently.
         }
       });
   }

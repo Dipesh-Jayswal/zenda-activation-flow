@@ -49,6 +49,7 @@ zenda_pr_v2/
 │       │   ├── exception/       # GlobalExceptionHandler & domain exceptions
 │       │   ├── mapper/          # Entity <-> DTO mappers
 │       │   ├── repository/      # Spring Data JPA repositories
+│       │   ├── security/        # PanEncryptionService (AES-256-GCM)
 │       │   ├── service/         # Service interfaces & transactional impls
 │       │   └── validation/      # @ValidPhone, @ValidEmailCom, @ValidPan, @ValidName
 │       └── test/java/com/zenda/activation/
@@ -66,9 +67,11 @@ zenda_pr_v2/
 │               ├── components/  # dashboard, school-info, student-profile, fee-widget, activation-modal
 │               └── services/    # DashboardService, ActivationService
 ├── database/
+│   ├── migrations/              # V1 baseline, V2 hardening, V3 offer & encrypted PAN
 │   ├── schema.sql               # MySQL DDL
 │   └── sample-data.sql          # Initial student, school & fee seed records
 ├── docs/
+│   ├── DATABASE_DATA_DICTIONARY.md     # Complete table, column, index, security & lifecycle docs
 │   ├── zenda-activation-flow-demo.mp4  # Recorded end-to-end live walkthrough video
 │   └── screenshots/                    # Verified live browser screenshots
 ├── AGENTS.md
@@ -103,6 +106,7 @@ DB_USERNAME=root
 DB_PASSWORD=your_mysql_password
 SERVER_PORT=8080
 CORS_ALLOWED_ORIGINS=http://localhost:4200
+PAN_ENCRYPTION_KEY=your_32_char_aes_secret_key
 ```
 
 > **Note**: Spring Boot connects directly to **MySQL 8.0** at runtime (`H2` is only used during automated `@ActiveProfiles("test")` test runs).
@@ -202,17 +206,21 @@ Stop the conflicting PID (`kill <PID>`), or change `SERVER_PORT=8081` in `.env` 
   },
   "feeDetails": {
     "id": 1,
+    "schoolId": 1,
     "annualFee": 340000.00,
     "currency": "INR",
     "interestRate": 0.00,
     "creditLineLabel": "pre-approved credit line",
-    "promoHeadline": "Now pay your fee monthly with @"
+    "promoHeadline": "Now pay your fee monthly with @",
+    "offerCode": "ZENDA-0PCT-1",
+    "bannerImageUrl": null,
+    "active": true
   },
   "activationStatus": "NOT_ACTIVATED",
   "activatedAt": null
 }
 ```
-- **404 Not Found**: When student or fee details do not exist.
+- **404 Not Found**: When student or active fee offer does not exist.
 
 ### 2. Activate Credit Line
 - **Endpoint**: `POST /api/activations`
@@ -220,24 +228,27 @@ Stop the conflicting PID (`kill <PID>`), or change `SERVER_PORT=8081` in `.env` 
 ```json
 {
   "studentId": 1,
+  "feeDetailId": 1,
   "name": "KRISHNA KUMAR SINGH",
   "phone": "+918329230391",
   "email": "xyz@gmail.com",
   "pan": "EEAPS6789R"
 }
 ```
+*(If `feeDetailId` is omitted by legacy callers, the backend resolves the student/school's active fee offer automatically. PAN is encrypted using AES-256-GCM before storage and is never returned in API responses.)*
 - **201 Created**:
 ```json
 {
   "activationId": 1,
   "studentId": 1,
+  "feeDetailId": 1,
   "status": "ACTIVATED",
   "activatedAt": "2026-12-09T19:12:34Z",
   "name": "KRISHNA KUMAR SINGH",
   "message": "Credit line activated successfully"
 }
 ```
-- **400 Bad Request**: Validation error with `fieldErrors` map (`phone`, `email`, `pan`, `name`, `studentId`).
+- **400 Bad Request**: Validation error with `fieldErrors` map (`phone`, `email`, `pan`, `name`, `studentId`, `feeDetailId`).
 - **409 Conflict**: Student is already activated.
 
 ### 3. Get Activation Status
@@ -246,6 +257,7 @@ Stop the conflicting PID (`kill <PID>`), or change `SERVER_PORT=8081` in `.env` 
 ```json
 {
   "studentId": 1,
+  "feeDetailId": 1,
   "activated": true,
   "status": "ACTIVATED",
   "activatedAt": "2026-12-09T19:12:34Z"
@@ -254,13 +266,104 @@ Stop the conflicting PID (`kill <PID>`), or change `SERVER_PORT=8081` in `.env` 
 
 ---
 
-## Database Schema
+## Database Schema, ER Diagram & Data Dictionary
 
-Defined in `database/schema.sql`:
-- `schools`: `id` (PK), `name`, `code` (UNIQUE), `logo_url`, `created_at`, `updated_at`
-- `students`: `id` (PK), `school_id` (FK -> `schools.id`), `full_name`, `grade`, `avatar_url`, `created_at`, `updated_at`
-- `fee_details`: `id` (PK), `student_id` (UNIQUE FK -> `students.id`), `annual_fee`, `currency`, `interest_rate`, `credit_line_label`, `promo_headline`, `created_at`, `updated_at`
-- `activations`: `id` (PK), `student_id` (UNIQUE FK -> `students.id`), `name_as_per_pan`, `phone`, `email`, `pan`, `status`, `activated_at`, `created_at`, `updated_at`
+Defined in `database/schema.sql` with incremental scripts under `database/migrations/` (`V1__baseline_schema.sql`, `V2__small_schema_hardening.sql`, `V3__phase2_offer_and_encrypted_pan.sql`) and full reference documentation in [DATABASE_DATA_DICTIONARY.md](docs/DATABASE_DATA_DICTIONARY.md):
+
+### ER Diagram
+
+```mermaid
+erDiagram
+    schools ||--o{ students : "enrolls"
+    schools ||--o{ fee_details : "offers"
+    students ||--|| fee_details : "assigned"
+    students ||--o| activations : "submits"
+    fee_details ||--o{ activations : "activates"
+
+    schools {
+        bigint id PK
+        varchar name
+        varchar code UK
+        varchar logo_url
+        tinyint is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+    students {
+        bigint id PK
+        bigint school_id FK
+        varchar full_name
+        varchar grade
+        varchar avatar_url
+        timestamp created_at
+        timestamp updated_at
+    }
+    fee_details {
+        bigint id PK
+        bigint school_id FK
+        bigint student_id UK
+        decimal annual_fee
+        varchar currency
+        decimal interest_rate
+        varchar credit_line_label
+        varchar promo_headline
+        varchar offer_code
+        varchar banner_image_url
+        tinyint is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+    activations {
+        bigint id PK
+        bigint student_id UK
+        bigint fee_detail_id FK
+        varchar name_as_per_pan
+        varchar phone
+        varchar email
+        varchar pan
+        varchar status
+        timestamp activated_at
+        timestamp created_at
+        timestamp updated_at
+    }
+```
+
+### Data Dictionary
+
+| Table | Column | Type | Constraints / Indexes | Purpose |
+| --- | --- | --- | --- | --- |
+| `schools` | `id` | `BIGINT` | `PK`, `AUTO_INCREMENT` | School surrogate ID |
+| `schools` | `name` | `VARCHAR(150)` | `NOT NULL` | Display school name |
+| `schools` | `code` | `VARCHAR(50)` | `NOT NULL`, `UNIQUE (uk_schools_code)` | Unique school code |
+| `schools` | `logo_url` | `VARCHAR(255)` | `NULL` | School emblem path/URL |
+| `schools` | `is_active` | `TINYINT(1)` | `NOT NULL DEFAULT 1` | Active school flag |
+| `students` | `id` | `BIGINT` | `PK`, `AUTO_INCREMENT` | Student surrogate ID |
+| `students` | `school_id` | `BIGINT` | `NOT NULL`, `FK -> schools.id (RESTRICT)`, `IDX (idx_students_school_id)` | Enrolled school |
+| `students` | `full_name` | `VARCHAR(150)` | `NOT NULL` | Student/cardholder display name |
+| `students` | `grade` | `VARCHAR(100)` | `NOT NULL` | Student class/grade |
+| `students` | `avatar_url` | `VARCHAR(255)` | `NULL` | Student profile image URL |
+| `fee_details` | `id` | `BIGINT` | `PK`, `AUTO_INCREMENT` | Offer surrogate ID |
+| `fee_details` | `school_id` | `BIGINT` | `NOT NULL`, `FK -> schools.id (RESTRICT)`, `IDX (idx_fee_details_school_active)` | Offering school |
+| `fee_details` | `student_id` | `BIGINT` | `NOT NULL`, `UNIQUE (uk_fee_details_student_id)`, `FK -> students.id (CASCADE)` | Assigned student |
+| `fee_details` | `annual_fee` | `DECIMAL(12,2)` | `NOT NULL`, `CHECK (annual_fee >= 0)` | Annual tuition fee |
+| `fee_details` | `currency` | `VARCHAR(10)` | `NOT NULL DEFAULT 'INR'` | Currency code |
+| `fee_details` | `interest_rate` | `DECIMAL(5,2)` | `NOT NULL DEFAULT 0.00`, `CHECK (interest_rate >= 0)` | Credit line interest % |
+| `fee_details` | `credit_line_label` | `VARCHAR(150)` | `NOT NULL` | Offer subtitle text |
+| `fee_details` | `promo_headline` | `VARCHAR(200)` | `NOT NULL` | Offer headline text |
+| `fee_details` | `offer_code` | `VARCHAR(50)` | `NULL` | Promotional offer identifier |
+| `fee_details` | `banner_image_url` | `VARCHAR(255)` | `NULL` | Optional promotional banner image |
+| `fee_details` | `is_active` | `TINYINT(1)` | `NOT NULL DEFAULT 1` | Active/inactive offer flag |
+| `activations` | `id` | `BIGINT` | `PK`, `AUTO_INCREMENT` | Activation surrogate ID |
+| `activations` | `student_id` | `BIGINT` | `NOT NULL`, `UNIQUE (uk_activations_student_id)`, `FK -> students.id (RESTRICT)` | Activated student |
+| `activations` | `fee_detail_id` | `BIGINT` | `NOT NULL`, `FK -> fee_details.id (RESTRICT)`, `UNIQUE (student_id, fee_detail_id)` | Selected fee offer |
+| `activations` | `name_as_per_pan` | `VARCHAR(150)` | `NOT NULL` | Verified PAN cardholder name |
+| `activations` | `phone` | `VARCHAR(20)` | `NOT NULL` | Applicant mobile (`+91XXXXXXXXXX`) |
+| `activations` | `email` | `VARCHAR(150)` | `NOT NULL`, `IDX (idx_activations_email)` | Applicant `.com` email |
+| `activations` | `pan` | `VARCHAR(255)` | `NOT NULL` | AES-256-GCM encrypted PAN (`ENC:v1:...`) |
+| `activations` | `status` | `VARCHAR(30)` | `NOT NULL DEFAULT 'ACTIVATED'`, `CHECK`, `IDX (idx_activations_status)` | `NOT_ACTIVATED` / `ACTIVATED` |
+| `activations` | `activated_at` | `TIMESTAMP` | `NOT NULL DEFAULT CURRENT_TIMESTAMP` | Activation UTC timestamp |
+
+*(All four tables include `created_at` and `updated_at` `TIMESTAMP` audit columns and use `utf8mb4` / `utf8mb4_unicode_ci`.)*
 
 ---
 
@@ -317,4 +420,4 @@ Google Antigravity was used systematically across every phase of the assessment:
 3. **Code Generation**: Scaffolded the Angular 18 workspace, SCSS design tokens, Reactive Forms modal, custom validators, INR pipe, and Spring Boot backend entities, DTO records, mappers, and services with consistent conventions documented in `AGENTS.md`.
 4. **API & Database Implementation**: Configured MySQL 8.0.31 (`zenda_activation`), loaded `schema.sql` and `sample-data.sql`, verified Hibernate `ddl-auto: validate` alignment, and enforced unique activation constraints and PII-safe logging.
 5. **Debugging & Environment Resolution**: Diagnosed macOS 12 Homebrew bottle constraints and an existing process occupying port `8080`, installed local Apache Maven 3.9.9 and MySQL 8.0.31 cleanly, and tuned Angular component style budgets so production builds finish without warnings.
-6. **Testing & Live Verification**: Executed all 49 JUnit 5 / Mockito / Spring Boot tests, all 25 Jasmine / Karma frontend tests, production builds (`mvn clean package`, `npm run build`), and an automated headless Google Chrome CDP end-to-end verification run covering initial load, empty submit errors, Cancel flow, invalid/valid green-tick states, background scroll-lock, `student.fullName` update + MySQL persistence across browser refresh, `409 Conflict` duplicate rejection, and live screenshot capture.
+6. **Testing & Live Verification**: Executed all 51 JUnit 5 / Mockito / Spring Boot tests (including AES-256-GCM PAN encryption and persistence checks), all 25 Jasmine / Karma frontend tests, production builds (`mvn clean package`, `npm run build`), and an automated headless Google Chrome CDP end-to-end verification run covering initial load, empty submit errors, Cancel flow, invalid/valid green-tick states, background scroll-lock, `student.fullName` update + encrypted MySQL persistence across browser refresh, `409 Conflict` duplicate rejection, and live screenshot capture.

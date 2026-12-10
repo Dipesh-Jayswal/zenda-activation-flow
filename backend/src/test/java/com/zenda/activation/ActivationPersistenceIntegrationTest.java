@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zenda.activation.dto.ActivationRequest;
+import com.zenda.activation.entity.Activation;
 import com.zenda.activation.entity.FeeDetail;
 import com.zenda.activation.entity.School;
 import com.zenda.activation.entity.Student;
@@ -15,6 +16,7 @@ import com.zenda.activation.repository.ActivationRepository;
 import com.zenda.activation.repository.FeeDetailRepository;
 import com.zenda.activation.repository.SchoolRepository;
 import com.zenda.activation.repository.StudentRepository;
+import com.zenda.activation.security.PanEncryptionService;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,7 +50,11 @@ class ActivationPersistenceIntegrationTest {
     @Autowired
     private ActivationRepository activationRepository;
 
+    @Autowired
+    private PanEncryptionService panEncryptionService;
+
     private Long studentId;
+    private Long feeDetailId;
 
     @BeforeEach
     void setUp() {
@@ -60,6 +66,7 @@ class ActivationPersistenceIntegrationTest {
         School school = new School();
         school.setName("Beaconhouse International School");
         school.setCode("BIS-TEST-01");
+        school.setActive(true);
         school = schoolRepository.save(school);
 
         Student student = new Student();
@@ -69,25 +76,32 @@ class ActivationPersistenceIntegrationTest {
         student = studentRepository.save(student);
 
         FeeDetail fee = new FeeDetail();
+        fee.setSchool(school);
         fee.setStudent(student);
         fee.setAnnualFee(new BigDecimal("340000.00"));
         fee.setCurrency("INR");
         fee.setInterestRate(BigDecimal.ZERO);
         fee.setCreditLineLabel("pre-approved credit line");
         fee.setPromoHeadline("Now pay your fee monthly with @");
-        feeDetailRepository.save(fee);
+        fee.setOfferCode("ZENDA-0PCT-1");
+        fee.setActive(true);
+        fee = feeDetailRepository.save(fee);
 
         studentId = student.getId();
+        feeDetailId = fee.getId();
     }
 
     @Test
-    void fullActivationFlowPersistsStatusAndRejectsDuplicates() throws Exception {
+    void fullActivationFlowPersistsEncryptedPanStatusAndRejectsDuplicates() throws Exception {
         mockMvc.perform(get("/api/dashboard/" + studentId))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.activationStatus").value("NOT_ACTIVATED"));
+                .andExpect(jsonPath("$.activationStatus").value("NOT_ACTIVATED"))
+                .andExpect(jsonPath("$.feeDetails.id").value(feeDetailId))
+                .andExpect(jsonPath("$.feeDetails.active").value(true));
 
         ActivationRequest request = new ActivationRequest(
                 studentId,
+                feeDetailId,
                 "KRISHNA KUMAR SINGH",
                 "+918329230391",
                 "xyz@gmail.com",
@@ -98,9 +112,15 @@ class ActivationPersistenceIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status").value("ACTIVATED"));
+                .andExpect(jsonPath("$.status").value("ACTIVATED"))
+                .andExpect(jsonPath("$.feeDetailId").value(feeDetailId))
+                .andExpect(jsonPath("$.pan").doesNotExist());
 
-        assertThat(activationRepository.existsByStudentId(studentId)).isTrue();
+        assertThat(activationRepository.existsByStudentIdAndFeeDetailId(studentId, feeDetailId)).isTrue();
+        Activation persisted = activationRepository.findByStudentId(studentId).orElseThrow();
+        assertThat(persisted.getPan()).startsWith("ENC:v1:");
+        assertThat(persisted.getPan()).isNotEqualTo("EEAPS6789R");
+        assertThat(panEncryptionService.decrypt(persisted.getPan())).isEqualTo("EEAPS6789R");
 
         mockMvc.perform(get("/api/activations/" + studentId + "/status"))
                 .andExpect(status().isOk())

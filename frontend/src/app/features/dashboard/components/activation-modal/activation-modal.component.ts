@@ -30,6 +30,7 @@ import {
 })
 export class ActivationModalComponent implements OnInit, OnDestroy {
   @Input({ required: true }) studentId!: number;
+  @Input() feeDetailId?: number;
   @Input() isSubmitting = false;
   @Input() apiError: string | null = null;
   @Input() backendFieldErrors: Record<string, string> = {};
@@ -165,6 +166,7 @@ export class ActivationModalComponent implements OnInit, OnDestroy {
     const raw = this.activationForm.getRawValue();
     this.activateSubmitted.emit({
       studentId: this.studentId,
+      ...(this.feeDetailId !== undefined ? { feeDetailId: this.feeDetailId } : {}),
       name: String(raw.name).trim(),
       phone: String(raw.phone).trim(),
       email: String(raw.email).trim(),

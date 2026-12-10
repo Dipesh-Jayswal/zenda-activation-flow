@@ -16,11 +16,15 @@ export interface School {
 
 export interface FeeDetail {
   id: number;
+  schoolId?: number;
   annualFee: number;
   currency: string;
   interestRate: number;
   creditLineLabel: string;
   promoHeadline: string;
+  offerCode?: string | null;
+  bannerImageUrl?: string | null;
+  active?: boolean;
 }
 
 export interface DashboardResponse {

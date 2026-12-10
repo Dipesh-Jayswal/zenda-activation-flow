@@ -22,6 +22,8 @@ spring:
 app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  security:
+    pan-encryption-key: ${PAN_ENCRYPTION_KEY:zenda-dev-pan-aes-key-2026-32byte}
 
 logging:
   level:

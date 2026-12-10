@@ -49,8 +49,8 @@ class ActivationControllerTest {
         DashboardResponse dashboard = new DashboardResponse(
                 new StudentDto(1L, "Jessica John Jones", "FS1 Acacia", "assets/images/student-avatar.png"),
                 new SchoolDto(1L, "Beaconhouse International School", "BIS-01", "assets/images/school-logo.svg"),
-                new FeeDetailDto(1L, new BigDecimal("340000.00"), "INR", BigDecimal.ZERO,
-                        "pre-approved credit line", "Now pay your fee monthly with @"),
+                new FeeDetailDto(1L, 1L, new BigDecimal("340000.00"), "INR", BigDecimal.ZERO,
+                        "pre-approved credit line", "Now pay your fee monthly with @", "ZENDA-0PCT-1", null, true),
                 ActivationStatus.NOT_ACTIVATED,
                 null
         );
@@ -61,6 +61,8 @@ class ActivationControllerTest {
                 .andExpect(jsonPath("$.student.fullName").value("Jessica John Jones"))
                 .andExpect(jsonPath("$.school.name").value("Beaconhouse International School"))
                 .andExpect(jsonPath("$.feeDetails.annualFee").value(340000.00))
+                .andExpect(jsonPath("$.feeDetails.offerCode").value("ZENDA-0PCT-1"))
+                .andExpect(jsonPath("$.feeDetails.active").value(true))
                 .andExpect(jsonPath("$.activationStatus").value("NOT_ACTIVATED"));
     }
 
@@ -77,10 +79,10 @@ class ActivationControllerTest {
     @Test
     void postActivationReturns201WhenValid() throws Exception {
         ActivationRequest request = new ActivationRequest(
-                1L, "KRISHNA KUMAR SINGH", "+919876543210", "student@gmail.com", "ABCDE1234F"
+                1L, 1L, "KRISHNA KUMAR SINGH", "+919876543210", "student@gmail.com", "ABCDE1234F"
         );
         ActivationResponse response = new ActivationResponse(
-                1L, 1L, ActivationStatus.ACTIVATED, Instant.now(), "KRISHNA KUMAR SINGH",
+                1L, 1L, 1L, ActivationStatus.ACTIVATED, Instant.now(), "KRISHNA KUMAR SINGH",
                 "Credit line activated successfully"
         );
         when(activationService.activate(any(ActivationRequest.class))).thenReturn(response);
@@ -91,7 +93,9 @@ class ActivationControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("ACTIVATED"))
                 .andExpect(jsonPath("$.name").value("KRISHNA KUMAR SINGH"))
-                .andExpect(jsonPath("$.studentId").value(1));
+                .andExpect(jsonPath("$.studentId").value(1))
+                .andExpect(jsonPath("$.feeDetailId").value(1))
+                .andExpect(jsonPath("$.pan").doesNotExist());
     }
 
     @Test
@@ -141,11 +145,12 @@ class ActivationControllerTest {
     @Test
     void getStatusReturns200() throws Exception {
         when(activationService.getActivationStatus(1L))
-                .thenReturn(new ActivationStatusResponse(1L, true, ActivationStatus.ACTIVATED, Instant.now()));
+                .thenReturn(new ActivationStatusResponse(1L, 1L, true, ActivationStatus.ACTIVATED, Instant.now()));
 
         mockMvc.perform(get("/api/activations/1/status"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.activated").value(true))
+                .andExpect(jsonPath("$.feeDetailId").value(1))
                 .andExpect(jsonPath("$.status").value("ACTIVATED"));
     }
 }

@@ -2,10 +2,14 @@ package com.zenda.activation.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * School entity representing an educational institution registered on Zenda.
@@ -26,6 +30,15 @@ public class School extends BaseAuditEntity {
 
     @Column(name = "logo_url", length = 255)
     private String logoUrl;
+
+    @Column(name = "is_active", nullable = false)
+    private boolean active = true;
+
+    @OneToMany(mappedBy = "school", fetch = FetchType.LAZY)
+    private List<Student> students = new ArrayList<>();
+
+    @OneToMany(mappedBy = "school", fetch = FetchType.LAZY)
+    private List<FeeDetail> feeDetails = new ArrayList<>();
 
     public Long getId() {
         return id;
@@ -57,5 +70,21 @@ public class School extends BaseAuditEntity {
 
     public void setLogoUrl(String logoUrl) {
         this.logoUrl = logoUrl;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    public List<Student> getStudents() {
+        return students;
+    }
+
+    public List<FeeDetail> getFeeDetails() {
+        return feeDetails;
     }
 }

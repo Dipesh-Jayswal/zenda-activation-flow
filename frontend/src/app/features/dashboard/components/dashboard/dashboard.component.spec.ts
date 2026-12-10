@@ -25,11 +25,15 @@ describe('DashboardComponent', () => {
     },
     feeDetails: {
       id: 1,
+      schoolId: 1,
       annualFee: 340000,
       currency: 'INR',
       interestRate: 0,
       creditLineLabel: 'pre-approved credit line',
-      promoHeadline: 'Now pay your fee monthly with @'
+      promoHeadline: 'Now pay your fee monthly with @',
+      offerCode: 'ZENDA-0PCT-1',
+      bannerImageUrl: null,
+      active: true
     },
     activationStatus: 'NOT_ACTIVATED',
     activatedAt: null
@@ -116,12 +120,22 @@ describe('DashboardComponent', () => {
     expect(fixture.nativeElement.querySelector('[data-testid="activate-now-btn"]')).toBeNull();
   });
 
-  it('should update status to ACTIVATED, show PAN card name, and close modal on successful activation', () => {
-    dashboardServiceSpy.getDashboard.and.returnValue(of(baseDashboard));
+  it('should update status to ACTIVATED, refresh dashboard from API, and close modal on successful activation', () => {
+    const activatedDashboard: DashboardResponse = {
+      ...baseDashboard,
+      student: {
+        ...baseDashboard.student,
+        fullName: 'KRISHNA KUMAR SINGH'
+      },
+      activationStatus: 'ACTIVATED',
+      activatedAt: '2026-12-09T18:00:00Z'
+    };
+    dashboardServiceSpy.getDashboard.and.returnValues(of(baseDashboard), of(activatedDashboard));
     activationServiceSpy.activate.and.returnValue(
       of({
         activationId: 10,
         studentId: 1,
+        feeDetailId: 1,
         status: 'ACTIVATED',
         activatedAt: '2026-12-09T18:00:00Z',
         name: 'KRISHNA KUMAR SINGH',
@@ -135,6 +149,7 @@ describe('DashboardComponent', () => {
     component.openActivationModal();
     component.handleActivationSubmit({
       studentId: 1,
+      feeDetailId: 1,
       name: 'KRISHNA KUMAR SINGH',
       phone: '+918329230391',
       email: 'xyz@gmail.com',
@@ -142,6 +157,7 @@ describe('DashboardComponent', () => {
     });
     fixture.detectChanges();
 
+    expect(dashboardServiceSpy.getDashboard).toHaveBeenCalledTimes(2);
     expect(fixture.nativeElement.querySelector('[data-testid="activation-modal"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="activated-badge"]')?.textContent).toContain('ACTIVATED');
     expect(fixture.nativeElement.querySelector('[data-testid="student-name"]')?.textContent).toContain('KRISHNA KUMAR SINGH');

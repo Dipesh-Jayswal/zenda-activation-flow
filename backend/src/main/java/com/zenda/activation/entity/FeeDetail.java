@@ -7,12 +7,16 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Fee and credit-line offer details for a student.
+ * Fee and promotional finance offer details for a student and school.
  */
 @Entity
 @Table(name = "fee_details")
@@ -21,6 +25,10 @@ public class FeeDetail extends BaseAuditEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "school_id", nullable = false)
+    private School school;
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "student_id", nullable = false, unique = true)
@@ -41,12 +49,32 @@ public class FeeDetail extends BaseAuditEntity {
     @Column(name = "promo_headline", nullable = false, length = 200)
     private String promoHeadline;
 
+    @Column(name = "offer_code", length = 50)
+    private String offerCode;
+
+    @Column(name = "banner_image_url", length = 255)
+    private String bannerImageUrl;
+
+    @Column(name = "is_active", nullable = false)
+    private boolean active = true;
+
+    @OneToMany(mappedBy = "feeDetail", fetch = FetchType.LAZY)
+    private List<Activation> activations = new ArrayList<>();
+
     public Long getId() {
         return id;
     }
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public School getSchool() {
+        return school;
+    }
+
+    public void setSchool(School school) {
+        this.school = school;
     }
 
     public Student getStudent() {
@@ -95,5 +123,33 @@ public class FeeDetail extends BaseAuditEntity {
 
     public void setPromoHeadline(String promoHeadline) {
         this.promoHeadline = promoHeadline;
+    }
+
+    public String getOfferCode() {
+        return offerCode;
+    }
+
+    public void setOfferCode(String offerCode) {
+        this.offerCode = offerCode;
+    }
+
+    public String getBannerImageUrl() {
+        return bannerImageUrl;
+    }
+
+    public void setBannerImageUrl(String bannerImageUrl) {
+        this.bannerImageUrl = bannerImageUrl;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    public List<Activation> getActivations() {
+        return activations;
     }
 }

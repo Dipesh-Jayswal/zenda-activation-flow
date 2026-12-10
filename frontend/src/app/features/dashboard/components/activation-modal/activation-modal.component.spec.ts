@@ -13,6 +13,7 @@ describe('ActivationModalComponent', () => {
     fixture = TestBed.createComponent(ActivationModalComponent);
     component = fixture.componentInstance;
     component.studentId = 1;
+    component.feeDetailId = 1;
     fixture.detectChanges();
   });
 
@@ -95,6 +96,7 @@ describe('ActivationModalComponent', () => {
 
     expect(submitSpy).toHaveBeenCalledWith({
       studentId: 1,
+      feeDetailId: 1,
       phone: '+918329230391',
       pan: 'EEAPS6789R',
       name: 'KRISHNA KUMAR SINGH',

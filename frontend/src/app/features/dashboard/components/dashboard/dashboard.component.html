@@ -37,6 +37,7 @@
       @if (isModalOpen) {
         <app-activation-modal
           [studentId]="dashboard.student.id"
+          [feeDetailId]="dashboard.feeDetails.id"
           [isSubmitting]="isSubmittingActivation"
           [apiError]="modalApiError"
           [backendFieldErrors]="modalFieldErrors"

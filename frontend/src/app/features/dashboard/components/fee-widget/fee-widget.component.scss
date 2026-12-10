@@ -49,6 +49,17 @@
     color: $text-on-brand;
   }
 
+  &__banner {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    max-height: 84px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+
   &__rate-row {
     position: relative;
     z-index: 2;

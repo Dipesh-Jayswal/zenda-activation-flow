@@ -35,11 +35,15 @@ describe('Dashboard & Activation HTTP Services', () => {
       school: { id: 1, name: 'Beaconhouse International School', code: 'BIS-01', logoUrl: null },
       feeDetails: {
         id: 1,
+        schoolId: 1,
         annualFee: 340000,
         currency: 'INR',
         interestRate: 0,
         creditLineLabel: 'pre-approved credit line',
-        promoHeadline: 'Now pay your fee monthly with @'
+        promoHeadline: 'Now pay your fee monthly with @',
+        offerCode: 'ZENDA-0PCT-1',
+        bannerImageUrl: null,
+        active: true
       },
       activationStatus: 'NOT_ACTIVATED',
       activatedAt: null
@@ -49,6 +53,7 @@ describe('Dashboard & Activation HTTP Services', () => {
   it('ActivationService should call POST /activations and GET /activations/{studentId}/status', () => {
     const payload = {
       studentId: 1,
+      feeDetailId: 1,
       name: 'KRISHNA KUMAR SINGH',
       phone: '+918329230391',
       email: 'xyz@gmail.com',
@@ -57,6 +62,7 @@ describe('Dashboard & Activation HTTP Services', () => {
 
     activationService.activate(payload).subscribe((res) => {
       expect(res.status).toBe('ACTIVATED');
+      expect(res.feeDetailId).toBe(1);
     });
 
     const postReq = httpMock.expectOne(`${environment.apiBaseUrl}/activations`);
@@ -65,6 +71,7 @@ describe('Dashboard & Activation HTTP Services', () => {
     postReq.flush({
       activationId: 1,
       studentId: 1,
+      feeDetailId: 1,
       status: 'ACTIVATED',
       activatedAt: '2026-12-09T18:00:00Z',
       message: 'Activated'
@@ -78,6 +85,7 @@ describe('Dashboard & Activation HTTP Services', () => {
     expect(getReq.request.method).toBe('GET');
     getReq.flush({
       studentId: 1,
+      feeDetailId: 1,
       activated: true,
       status: 'ACTIVATED',
       activatedAt: '2026-12-09T18:00:00Z'

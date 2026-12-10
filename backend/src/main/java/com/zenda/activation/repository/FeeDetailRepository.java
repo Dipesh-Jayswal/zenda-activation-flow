@@ -9,4 +9,8 @@ import org.springframework.stereotype.Repository;
 public interface FeeDetailRepository extends JpaRepository<FeeDetail, Long> {
 
     Optional<FeeDetail> findByStudentId(Long studentId);
+
+    Optional<FeeDetail> findFirstByStudentIdAndActiveTrue(Long studentId);
+
+    Optional<FeeDetail> findFirstBySchoolIdAndActiveTrueOrderByIdAsc(Long schoolId);
 }

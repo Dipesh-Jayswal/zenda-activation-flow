@@ -17,6 +17,9 @@ public record ActivationRequest(
         @Positive(message = "Student ID must be a positive number")
         Long studentId,
 
+        @Positive(message = "Fee detail ID must be a positive number")
+        Long feeDetailId,
+
         @NotBlank(message = "Name as in PAN Card is required")
         @Size(min = 2, max = 150, message = "Name must be between 2 and 150 characters")
         @ValidName
@@ -34,4 +37,7 @@ public record ActivationRequest(
         @ValidPan
         String pan
 ) {
+    public ActivationRequest(Long studentId, String name, String phone, String email, String pan) {
+        this(studentId, null, name, phone, email, pan);
+    }
 }

@@ -36,6 +36,7 @@ zenda_pr_v2/
   - `controller/`: REST endpoints only (`DashboardController`, `ActivationController`) — zero business logic.
   - `service/` & `service/impl/`: Transactional business logic (`DashboardServiceImpl`, `ActivationServiceImpl`).
   - `repository/`: Spring Data JPA repositories (`SchoolRepository`, `StudentRepository`, `FeeDetailRepository`, `ActivationRepository`).
+  - `security/`: AES-256-GCM PAN encryption service (`PanEncryptionService`) encrypting PAN before DB persistence.
   - `entity/`: JPA entities with `BaseAuditEntity` timestamps (`School`, `Student`, `FeeDetail`, `Activation`, `ActivationStatus`).
   - `dto/`: Java records for request/response boundaries (entities are never returned directly).
   - `mapper/`: Pure mapping components (`DashboardMapper`, `ActivationMapper`).
@@ -44,13 +45,13 @@ zenda_pr_v2/
 
 ## Database Architecture (`database/`)
 - **Engine**: MySQL 8.0 (`zenda_activation` database).
-- **Tables**: `schools`, `students`, `fee_details`, `activations`.
-- **Constraints**: Foreign keys (`students -> schools`, `fee_details -> students`, `activations -> students`), unique constraint `uk_activations_student_id` preventing duplicate activations per student, audit columns `created_at` and `updated_at`.
+- **Tables**: `schools`, `students`, `fee_details`, `activations` (versioned DDL scripts in `database/migrations/V1__...`, `V2__...`, `V3__...`).
+- **Constraints**: Foreign keys (`students -> schools`, `fee_details -> schools`, `fee_details -> students`, `activations -> students`, `activations -> fee_details`), unique constraints `uk_activations_student_id` & `uk_activations_student_fee` preventing duplicate activations per student/offer, AES-256-GCM encrypted `activations.pan`, and audit columns `created_at` and `updated_at`.
 
 ## Coding Conventions
 - Never hardcode student, school, fee, or activation status data in Angular; always fetch from backend APIs.
 - Never use `localStorage` as the source of truth for activation status; MySQL is the single source of truth.
-- Never log sensitive PAN or phone values in backend logs.
+- Always encrypt PAN values (`ENC:v1:` AES-256-GCM via `PanEncryptionService`) before persisting, and never log sensitive PAN or phone values or expose encrypted PAN in API responses.
 - Keep SCSS variables/tokens centralized in `src/styles/_tokens.scss`.
 - Enforce identical validation rules on both Angular Reactive Forms and Spring Boot Jakarta Validation.
 

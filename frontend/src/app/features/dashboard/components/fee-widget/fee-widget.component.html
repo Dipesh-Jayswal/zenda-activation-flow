@@ -49,6 +49,15 @@
 
   <h3 class="fee-card__headline">{{ feeDetails.promoHeadline }}</h3>
 
+  @if (feeDetails.bannerImageUrl) {
+    <img
+      class="fee-card__banner"
+      [src]="feeDetails.bannerImageUrl"
+      [alt]="feeDetails.promoHeadline"
+      data-testid="fee-promo-banner"
+    />
+  }
+
   <div class="fee-card__rate-row">
     <span class="fee-card__rate">{{ formattedInterestRate }}</span>
     <div class="fee-card__rate-copy">

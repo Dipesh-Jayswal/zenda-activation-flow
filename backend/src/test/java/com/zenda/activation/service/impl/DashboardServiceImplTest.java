@@ -52,7 +52,8 @@ class DashboardServiceImplTest {
         FeeDetail feeDetail = createSampleFeeDetail(student);
 
         when(studentRepository.findWithSchoolById(1L)).thenReturn(Optional.of(student));
-        when(feeDetailRepository.findByStudentId(1L)).thenReturn(Optional.of(feeDetail));
+        when(feeDetailRepository.findFirstByStudentIdAndActiveTrue(1L)).thenReturn(Optional.of(feeDetail));
+        when(activationRepository.findByStudentIdAndFeeDetailId(1L, 1L)).thenReturn(Optional.empty());
         when(activationRepository.findByStudentId(1L)).thenReturn(Optional.empty());
 
         DashboardResponse response = dashboardService.getDashboardByStudentId(1L);
@@ -60,6 +61,9 @@ class DashboardServiceImplTest {
         assertThat(response.student().fullName()).isEqualTo("Jessica John Jones");
         assertThat(response.school().name()).isEqualTo("Beaconhouse International School");
         assertThat(response.feeDetails().annualFee()).isEqualByComparingTo("340000.00");
+        assertThat(response.feeDetails().schoolId()).isEqualTo(1L);
+        assertThat(response.feeDetails().offerCode()).isEqualTo("ZENDA-0PCT-1");
+        assertThat(response.feeDetails().active()).isTrue();
         assertThat(response.activationStatus()).isEqualTo(ActivationStatus.NOT_ACTIVATED);
         assertThat(response.activatedAt()).isNull();
     }
@@ -74,8 +78,8 @@ class DashboardServiceImplTest {
         activation.setActivatedAt(Instant.parse("2026-12-09T10:00:00Z"));
 
         when(studentRepository.findWithSchoolById(1L)).thenReturn(Optional.of(student));
-        when(feeDetailRepository.findByStudentId(1L)).thenReturn(Optional.of(feeDetail));
-        when(activationRepository.findByStudentId(1L)).thenReturn(Optional.of(activation));
+        when(feeDetailRepository.findFirstByStudentIdAndActiveTrue(1L)).thenReturn(Optional.of(feeDetail));
+        when(activationRepository.findByStudentIdAndFeeDetailId(1L, 1L)).thenReturn(Optional.of(activation));
 
         DashboardResponse response = dashboardService.getDashboardByStudentId(1L);
 
@@ -108,12 +112,15 @@ class DashboardServiceImplTest {
     private FeeDetail createSampleFeeDetail(Student student) {
         FeeDetail fee = new FeeDetail();
         fee.setId(1L);
+        fee.setSchool(student.getSchool());
         fee.setStudent(student);
         fee.setAnnualFee(new BigDecimal("340000.00"));
         fee.setCurrency("INR");
         fee.setInterestRate(BigDecimal.ZERO);
         fee.setCreditLineLabel("pre-approved credit line");
         fee.setPromoHeadline("Now pay your fee monthly with @");
+        fee.setOfferCode("ZENDA-0PCT-1");
+        fee.setActive(true);
         return fee;
     }
 }

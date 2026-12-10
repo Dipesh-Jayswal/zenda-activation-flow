@@ -86,14 +86,14 @@ zenda_pr_v2/
 ### 1. Clone & Configure Environment
 
 ```bash
-git clone <your-github-repo-url>
-cd zenda_pr_v2
+git clone https://github.com/Dipesh-Jayswal/zenda-activation-flow.git
+cd zenda-activation-flow
 cp .env.example .env
 ```
 
 *(On Windows PowerShell: `copy .env.example .env`)*
 
-Edit `.env` with your local MySQL credentials (Spring Boot automatically imports `.env` via `spring.config.import`):
+Edit `.env` with your local MySQL credentials (Spring Boot automatically imports `.env` via `spring.config.import` in `backend/src/main/resources/application.yml`):
 
 ```dotenv
 DB_URL=jdbc:mysql://localhost:3306/zenda_activation?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
@@ -103,9 +103,18 @@ SERVER_PORT=8080
 CORS_ALLOWED_ORIGINS=http://localhost:4200
 ```
 
-### 2. MySQL Database Setup
+> **Note**: Spring Boot connects directly to **MySQL 8.0** at runtime (`H2` is only used during automated `@ActiveProfiles("test")` test runs).
 
-Start MySQL on `127.0.0.1:3306` and load the schema and sample records:
+### 2. Start MySQL & Load Database Schema
+
+Ensure **MySQL 8.0** is running on `127.0.0.1:3306`:
+
+- **macOS (Homebrew)**: `brew services start mysql`
+- **macOS (local binary)**: `/Users/mac/.local/mysql/bin/mysqld --basedir=/Users/mac/.local/mysql --datadir=/Users/mac/.local/mysql-data --port=3306 --bind-address=127.0.0.1 --socket=/tmp/mysql.sock`
+- **Linux**: `sudo systemctl start mysql`
+- **Windows**: Start the `MySQL80` service from Services (`services.msc`)
+
+Then create the database schema and insert the initial sample records:
 
 ```bash
 mysql -h 127.0.0.1 -P 3306 -u root -p < database/schema.sql
@@ -114,18 +123,32 @@ mysql -h 127.0.0.1 -P 3306 -u root -p < database/sample-data.sql
 
 *(Omit `-p` if your local MySQL `root` user has no password.)*
 
-### 3. Backend Setup
+Verify MySQL tables & seed data:
+
+```bash
+mysql -h 127.0.0.1 -P 3306 -u root -p zenda_activation -e "SELECT * FROM schools; SELECT * FROM students; SELECT * FROM fee_details; SELECT * FROM activations;"
+```
+
+### 3. Run the Backend (Spring Boot)
+
+Open a terminal in the project root and start the Spring Boot server on port `8080`:
 
 ```bash
 cd backend
 ./mvnw spring-boot:run
 ```
 
-*(On Windows: `mvnw.cmd spring-boot:run`. You can also use a globally installed `mvn spring-boot:run`. If port `8080` is already in use on your machine, set `SERVER_PORT=8081` in `.env` and update `frontend/src/environments/environment.development.ts` accordingly.)*
+*(On Windows: `mvnw.cmd spring-boot:run`. You can also use a globally installed `mvn spring-boot:run`.)*
 
-### 4. Frontend Setup
+Verify the backend is running:
 
-Both `frontend/src/environments/environment.ts` and `frontend/src/environments/environment.development.ts` default to `http://localhost:8080/api`.
+```bash
+curl http://localhost:8080/api/dashboard/1
+```
+
+### 4. Run the Frontend (Angular)
+
+Open a **second terminal** in the project root. Both `frontend/src/environments/environment.ts` and `frontend/src/environments/environment.development.ts` default to `http://localhost:8080/api`.
 
 ```bash
 cd frontend
@@ -133,7 +156,26 @@ npm install
 npm start
 ```
 
-Open `http://localhost:4200` in your browser.
+Open **`http://localhost:4200`** in your browser (recommended: Chrome DevTools mobile device view `390×844` or desktop responsive view).
+
+### 5. Reset Sample Data to Re-Test Activation
+
+Once a student is activated (`ACTIVATED`), the database enforces one activation per student (`uk_activations_student_id`). To reset student `1` back to `NOT_ACTIVATED`:
+
+```bash
+mysql -h 127.0.0.1 -P 3306 -u root -p zenda_activation -e "DELETE FROM activations WHERE student_id = 1;"
+mysql -h 127.0.0.1 -P 3306 -u root -p < database/sample-data.sql
+```
+
+### Troubleshooting Occupied Ports (`8080` or `4200`)
+
+If `8080` or `4200` is already in use by another process:
+
+```bash
+lsof -i :8080 -i :4200
+```
+
+Stop the conflicting PID (`kill <PID>`), or change `SERVER_PORT=8081` in `.env` and update `apiBaseUrl` in `frontend/src/environments/environment.development.ts` to `http://localhost:8081/api`.
 
 ---
 

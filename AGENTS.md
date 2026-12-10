@@ -10,7 +10,6 @@ zenda_pr_v2/
 ├── backend/                 # Java 17 + Spring Boot 3.3.5 + Spring Data JPA + Maven
 ├── frontend/                # Angular 18 + TypeScript + Reactive Forms + SCSS
 ├── database/                # MySQL 8 schema.sql & sample-data.sql
-├── .cursor/rules/           # Consistent coding & architecture rules
 ├── AGENTS.md                # Agent development & architecture guide
 ├── README.md                # Complete setup, API, DB, and testing docs
 └── .env.example             # Environment variable template

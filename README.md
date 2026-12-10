@@ -69,7 +69,6 @@ zenda_pr_v2/
 │   ├── schema.sql               # MySQL DDL
 │   └── sample-data.sql          # Initial student, school & fee seed records
 ├── docs/screenshots/            # Verified live browser screenshots
-├── .cursor/rules/               # Framework & quality rules
 ├── AGENTS.md
 ├── .env.example
 └── README.md
@@ -270,7 +269,7 @@ Google Antigravity was used systematically across every phase of the assessment:
 
 1. **Figma Analysis**: When direct Figma MCP access to the shared view-only assessment file was denied due to permission limits, Antigravity analyzed the uploaded Figma canvas and layer-tree screenshots pixel-by-pixel to extract exact hex color tokens, gradients, card overlap spacing, watermark graphics, typography hierarchy, and modal layout order.
 2. **Architecture Planning**: Planned the normalized 4-table MySQL schema, layered Spring Boot package structure (`controller`, `service`, `repository`, `entity`, `dto`, `mapper`, `validation`, `exception`), and modular Angular 18 standalone component tree before coding.
-3. **Code Generation**: Scaffolded the Angular 18 workspace, SCSS design tokens, Reactive Forms modal, custom validators, INR pipe, and Spring Boot backend entities, DTO records, mappers, and services with consistent conventions documented in `AGENTS.md` and `.cursor/rules/`.
+3. **Code Generation**: Scaffolded the Angular 18 workspace, SCSS design tokens, Reactive Forms modal, custom validators, INR pipe, and Spring Boot backend entities, DTO records, mappers, and services with consistent conventions documented in `AGENTS.md`.
 4. **API & Database Implementation**: Configured MySQL 8.0.31 (`zenda_activation`), loaded `schema.sql` and `sample-data.sql`, verified Hibernate `ddl-auto: validate` alignment, and enforced unique activation constraints and PII-safe logging.
 5. **Debugging & Environment Resolution**: Diagnosed macOS 12 Homebrew bottle constraints and an existing process occupying port `8080`, installed local Apache Maven 3.9.9 and MySQL 8.0.31 cleanly, and tuned Angular component style budgets so production builds finish without warnings.
 6. **Testing & Live Verification**: Executed all 49 JUnit 5 / Mockito / Spring Boot tests, all 24 Jasmine / Karma frontend tests, production builds (`mvn clean package`, `npm run build`), and an automated headless Google Chrome CDP end-to-end verification run covering initial load, empty submit errors, Cancel flow, invalid/valid green-tick states, background scroll-lock, `student.fullName` update + MySQL persistence across browser refresh, `409 Conflict` duplicate rejection, and live screenshot capture.

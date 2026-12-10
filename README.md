@@ -18,7 +18,8 @@ Full-stack implementation of the **Zenda – Activate Now Flow** practical asses
   - Duplicate-submission guard (`isSubmitting` state) + `Cancel` action that closes the modal without mutating state.
 - **Persistent Spring Boot + MySQL Backend**:
   - Clean layered REST architecture (`Controller -> Service -> Repository -> Entity`) with immutable Java `record` DTO boundaries.
-  - Identical server-side Jakarta Bean Validation (`@ValidPhone`, `@ValidEmailCom`, `@ValidPan`).
+  - Identical server-side Jakarta Bean Validation (`@ValidPhone`, `@ValidEmailCom`, `@ValidPan`, `@ValidName`).
+  - AES-256-GCM PAN encryption at rest (`PanEncryptionService`) — PAN is never logged or exposed in API responses.
   - Unique database constraint preventing duplicate student activations (`409 Conflict`).
   - Status survives full page reloads and server restarts (`MySQL` as single source of truth).
 
@@ -386,7 +387,7 @@ cd backend
 ./mvnw test
 ./mvnw clean package
 ```
-Covers unit tests (`ValidationTest`, `DashboardServiceImplTest`, `ActivationServiceImplTest`), controller slice tests (`ActivationControllerTest`), and full Spring Boot persistence integration tests (`ActivationPersistenceIntegrationTest`).
+Covers unit tests (`PanEncryptionServiceTest`, `ValidationTest`, `DashboardServiceImplTest`, `ActivationServiceImplTest`), controller slice tests (`ActivationControllerTest`), and full Spring Boot persistence integration tests (`ActivationPersistenceIntegrationTest`).
 
 ### Frontend (`frontend/`)
 ```bash

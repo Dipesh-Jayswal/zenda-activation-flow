@@ -9,7 +9,8 @@ It recreates the Figma mobile dashboard and activation popup flow with live REST
 zenda_pr_v2/
 ├── backend/                 # Java 17 + Spring Boot 3.3.5 + Spring Data JPA + Maven
 ├── frontend/                # Angular 18 + TypeScript + Reactive Forms + SCSS
-├── database/                # MySQL 8 schema.sql & sample-data.sql
+├── database/                # MySQL 8 schema.sql, sample-data.sql & migrations (V1..V3)
+├── docs/                    # Data dictionary, walkthrough video & live screenshots
 ├── AGENTS.md                # Agent development & architecture guide
 ├── README.md                # Complete setup, API, DB, and testing docs
 └── .env.example             # Environment variable template
@@ -27,7 +28,7 @@ zenda_pr_v2/
     - `fee-widget/` (`FeeWidgetComponent` — magenta-to-violet gradient card, 0% credit-line offer, annual fee, `Activate Now` / `ACTIVATED` state)
     - `activation-modal/` (`ActivationModalComponent` — popup modal with Reactive Forms, live green ticks, validation messages, Cancel/Activate actions)
   - `features/dashboard/services/`: `DashboardService`, `ActivationService`
-  - `shared/validators/`: `activation.validators.ts` (phone `+91XXXXXXXXXX`, `.com` email, PAN `ABCDE1234F`, trimmed required)
+  - `shared/validators/`: `activation.validators.ts` (phone `+91XXXXXXXXXX`, `.com` email, PAN `ABCDE1234F`, PAN name letters & spaces only, trimmed required)
   - `shared/pipes/`: `inr-currency.pipe.ts` (Indian numbering format `₹ 3,40,000`)
 
 ## Backend Architecture (`backend/`)
@@ -56,7 +57,7 @@ zenda_pr_v2/
 - Enforce identical validation rules on both Angular Reactive Forms and Spring Boot Jakarta Validation.
 
 ## Development Commands
-- **Environment**: `cp .env.example .env` (set `DB_USERNAME`, `DB_PASSWORD`, and optional `SERVER_PORT` / `CORS_ALLOWED_ORIGINS`)
+- **Environment**: `cp .env.example .env` (set `DB_USERNAME`, `DB_PASSWORD`, and optional `SERVER_PORT`, `CORS_ALLOWED_ORIGINS`, `PAN_ENCRYPTION_KEY`)
 - **MySQL**: `mysql -h 127.0.0.1 -P 3306 -u root -p < database/schema.sql && mysql -h 127.0.0.1 -P 3306 -u root -p < database/sample-data.sql`
 - **Backend**: `cd backend && ./mvnw spring-boot:run` (or `mvn spring-boot:run`, runs on `http://localhost:8080`)
 - **Frontend**: `cd frontend && npm install && npm start` (runs on `http://localhost:4200`)
@@ -69,5 +70,5 @@ zenda_pr_v2/
 
 ## Implementation Guidelines
 - Keep components single-purpose and well-typed.
-- Prevent duplicate activation submissions on both UI (in-flight `isSubmitting` guard + disabled button) and backend (`existsByStudentId` check + DB unique key).
+- Prevent duplicate activation submissions on both UI (in-flight `isSubmitting` guard + disabled button) and backend (`existsByStudentIdAndFeeDetailId` / `existsByStudentId` check + DB unique keys `uk_activations_student_id` & `uk_activations_student_fee`).
 - Verify all flows visually against the Figma mobile specification before considering work done.

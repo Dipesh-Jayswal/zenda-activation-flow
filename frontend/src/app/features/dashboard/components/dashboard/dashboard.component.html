@@ -1,0 +1,49 @@
+<main class="dashboard-shell">
+  <div class="dashboard-frame">
+    @if (isLoading) {
+      <section class="state-card" aria-busy="true" data-testid="loading-state">
+        <div class="skeleton skeleton--banner"></div>
+        <div class="skeleton skeleton--profile"></div>
+        <div class="skeleton skeleton--fee"></div>
+      </section>
+    } @else if (loadError) {
+      <section class="state-card state-card--centered" role="alert" data-testid="error-state">
+        <h2>Unable to load dashboard</h2>
+        <p>{{ loadError }}</p>
+        <button type="button" class="retry-btn" data-testid="retry-btn" (click)="loadDashboard()">
+          Retry
+        </button>
+      </section>
+    } @else if (!dashboard) {
+      <section class="state-card state-card--centered" data-testid="empty-state">
+        <h2>No student record found</h2>
+        <p>Please verify the student identifier and try again.</p>
+      </section>
+    } @else {
+      <app-school-info [school]="dashboard.school" />
+      <app-student-profile [student]="dashboard.student" />
+      <app-fee-widget
+        [feeDetails]="dashboard.feeDetails"
+        [activationStatus]="dashboard.activationStatus"
+        (activateClicked)="openActivationModal()"
+      />
+
+      @if (successMessage && dashboard.activationStatus === 'ACTIVATED') {
+        <div class="activation-banner" role="status" data-testid="activation-success-banner">
+          {{ successMessage }}
+        </div>
+      }
+
+      @if (isModalOpen) {
+        <app-activation-modal
+          [studentId]="dashboard.student.id"
+          [isSubmitting]="isSubmittingActivation"
+          [apiError]="modalApiError"
+          [backendFieldErrors]="modalFieldErrors"
+          (cancelled)="closeActivationModal()"
+          (activateSubmitted)="handleActivationSubmit($event)"
+        />
+      }
+    }
+  </div>
+</main>

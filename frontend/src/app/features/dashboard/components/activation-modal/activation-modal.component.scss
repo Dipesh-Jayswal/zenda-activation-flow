@@ -1,0 +1,201 @@
+@use '../../../../../styles/tokens' as *;
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background-color: $bg-backdrop;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 194px 14px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: fadeIn 0.16s ease-out;
+
+  @media (min-width: 640px) {
+    padding-top: 222px;
+  }
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 386px;
+  background-color: $bg-surface;
+  border-radius: 18px;
+  padding: 24px 24px 26px;
+  box-shadow: 0 12px 36px rgba(24, 28, 42, 0.16);
+  font-family: $font-family-base;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  &__title {
+    margin: 0;
+    font-family: $font-family-base;
+    font-size: 16px;
+    font-weight: 700;
+    color: #161822;
+    line-height: 1.3;
+  }
+
+  &__close {
+    width: 24px;
+    height: 24px;
+    border-radius: $radius-close;
+    border: none;
+    background-color: $zenda-slate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+
+    svg {
+      width: 11px;
+      height: 11px;
+    }
+
+    &:hover:not(:disabled) {
+      background-color: $zenda-slate-hover;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  &__alert {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background-color: $color-error-bg;
+    color: $color-error;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  &__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 28px;
+  }
+}
+
+.field {
+  margin-bottom: 20px;
+
+  &__label {
+    display: block;
+    font-family: $font-family-base;
+    font-size: 12px;
+    font-weight: 400;
+    color: #828388;
+    margin-bottom: 6px;
+  }
+
+  &__control-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #e4e5ea;
+    transition: border-color 0.15s ease;
+
+    &:focus-within {
+      border-bottom-color: $border-focus;
+    }
+
+    input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 4px 28px 10px 0;
+      font-family: $font-family-base;
+      font-size: 15px;
+      font-weight: 400;
+      color: #3b3c40;
+
+      &::placeholder {
+        color: #b4b7c2;
+      }
+    }
+  }
+
+  &--invalid &__control-wrap {
+    border-bottom-color: $color-error;
+  }
+
+  &__tick {
+    position: absolute;
+    right: 0;
+    top: 45%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  &__error {
+    margin: 5px 0 0;
+    font-size: 11px;
+    line-height: 1.35;
+    color: $color-error;
+  }
+}
+
+.btn {
+  appearance: none;
+  border: none;
+  border-radius: $radius-pill;
+  height: 48px;
+  font-family: $font-family-base;
+  font-size: 15px;
+  font-weight: 700;
+  color: $text-on-brand;
+  cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+
+  &--cancel {
+    background-color: $zenda-slate;
+
+    &:hover:not(:disabled) {
+      background-color: $zenda-slate-hover;
+    }
+  }
+
+  &--activate {
+    background-color: $zenda-mint;
+
+    &:hover:not(:disabled) {
+      background-color: $zenda-mint-hover;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

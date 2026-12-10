@@ -1,0 +1,193 @@
+<div
+  class="modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="activation-modal-title"
+  data-testid="activation-modal"
+>
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-card__header">
+      <h2 id="activation-modal-title" class="modal-card__title">Please enter your details below</h2>
+      <button
+        type="button"
+        class="modal-card__close"
+        aria-label="Close modal"
+        data-testid="modal-close-btn"
+        [disabled]="isSubmitting"
+        (click)="onCancel()"
+      >
+        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path
+            d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5"
+            stroke="#FFFFFF"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </div>
+
+    @if (apiError) {
+      <div class="modal-card__alert" role="alert" data-testid="modal-api-error">
+        {{ apiError }}
+      </div>
+    }
+
+    <form [formGroup]="activationForm" (ngSubmit)="onSubmit()" novalidate>
+      <!-- Phone Number -->
+      <div class="field" [class.field--invalid]="shouldShowError('phone')">
+        <label class="field__label" for="activation-phone">Phone Number</label>
+        <div class="field__control-wrap">
+          <input
+            id="activation-phone"
+            type="tel"
+            formControlName="phone"
+            placeholder="+919876543210"
+            autocomplete="tel"
+            maxlength="13"
+            data-testid="input-phone"
+          />
+          @if (isFieldValid('phone')) {
+            <span class="field__tick" data-testid="valid-tick-phone" aria-label="Phone valid">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="8" fill="#5DDCC1" />
+                <path
+                  d="M4.8 8.2L7 10.4L11.4 6"
+                  stroke="#FFFFFF"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+          }
+        </div>
+        @if (shouldShowError('phone')) {
+          <p class="field__error" data-testid="error-phone">{{ getFieldError('phone') }}</p>
+        }
+      </div>
+
+      <!-- PAN Card Number -->
+      <div class="field" [class.field--invalid]="shouldShowError('pan')">
+        <label class="field__label" for="activation-pan">PAN Card Number</label>
+        <div class="field__control-wrap">
+          <input
+            id="activation-pan"
+            type="text"
+            formControlName="pan"
+            placeholder="EEAPS6789R"
+            maxlength="10"
+            data-testid="input-pan"
+          />
+          @if (isFieldValid('pan')) {
+            <span class="field__tick" data-testid="valid-tick-pan" aria-label="PAN valid">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="8" fill="#5DDCC1" />
+                <path
+                  d="M4.8 8.2L7 10.4L11.4 6"
+                  stroke="#FFFFFF"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+          }
+        </div>
+        @if (shouldShowError('pan')) {
+          <p class="field__error" data-testid="error-pan">{{ getFieldError('pan') }}</p>
+        }
+      </div>
+
+      <!-- Name as in PAN Card -->
+      <div class="field" [class.field--invalid]="shouldShowError('name')">
+        <label class="field__label" for="activation-name">Name as in PAN Card</label>
+        <div class="field__control-wrap">
+          <input
+            id="activation-name"
+            type="text"
+            formControlName="name"
+            placeholder="KRISHNA KUMAR SINGH"
+            autocomplete="name"
+            data-testid="input-name"
+          />
+          @if (isFieldValid('name')) {
+            <span class="field__tick" data-testid="valid-tick-name" aria-label="Name valid">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="8" fill="#5DDCC1" />
+                <path
+                  d="M4.8 8.2L7 10.4L11.4 6"
+                  stroke="#FFFFFF"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+          }
+        </div>
+        @if (shouldShowError('name')) {
+          <p class="field__error" data-testid="error-name">{{ getFieldError('name') }}</p>
+        }
+      </div>
+
+      <!-- Email -->
+      <div class="field" [class.field--invalid]="shouldShowError('email')">
+        <label class="field__label" for="activation-email">Email</label>
+        <div class="field__control-wrap">
+          <input
+            id="activation-email"
+            type="email"
+            formControlName="email"
+            placeholder="xyz@gmail.com"
+            autocomplete="email"
+            data-testid="input-email"
+          />
+          @if (isFieldValid('email')) {
+            <span class="field__tick" data-testid="valid-tick-email" aria-label="Email valid">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="8" fill="#5DDCC1" />
+                <path
+                  d="M4.8 8.2L7 10.4L11.4 6"
+                  stroke="#FFFFFF"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+          }
+        </div>
+        @if (shouldShowError('email')) {
+          <p class="field__error" data-testid="error-email">{{ getFieldError('email') }}</p>
+        }
+      </div>
+
+      <div class="modal-card__actions">
+        <button
+          type="button"
+          class="btn btn--cancel"
+          data-testid="modal-cancel-btn"
+          [disabled]="isSubmitting"
+          (click)="onCancel()"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="btn btn--activate"
+          [class.btn--invalid]="activationForm.invalid"
+          [attr.aria-disabled]="activationForm.invalid || isSubmitting"
+          [disabled]="isSubmitting"
+          data-testid="modal-submit-btn"
+        >
+          @if (isSubmitting) {
+            <span>Activating...</span>
+          } @else {
+            <span>Activate Now</span>
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

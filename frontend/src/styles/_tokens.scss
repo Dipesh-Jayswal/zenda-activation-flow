@@ -1,0 +1,54 @@
+// Zenda Mobile-First Figma Design Tokens
+
+// Colors - Brand & Gradients
+$zenda-header-gradient: linear-gradient(105deg, #FF738E 0%, #FE8284 52%, #FE9F71 100%);
+$zenda-fee-gradient: linear-gradient(180deg, #CC208E 0%, #6713D2 100%);
+$zenda-mint: #5DDCC1;
+$zenda-mint-hover: #4BCBB0;
+$zenda-slate: #454857;
+$zenda-slate-hover: #353846;
+
+// Colors - Surfaces & Backgrounds
+$bg-page: #F4F7FC;
+$bg-desktop-stage: #EAEFF8;
+$bg-surface: #FFFFFF;
+$bg-backdrop: rgba(17, 24, 39, 0.22);
+
+// Colors - Text
+$text-heading: #1E222E;
+$text-primary: #2E333E;
+$text-secondary: #7E8494;
+$text-label: #8B8E9B;
+$text-on-brand: #FFFFFF;
+
+// Colors - Borders & Feedback
+$border-underline: #ECECF2;
+$border-focus: #5DDCC1;
+$color-error: #E5484D;
+$color-error-bg: #FFF1F2;
+$color-success: #20B486;
+$color-success-bg: #ECFDF7;
+
+// Typography
+$font-family-base: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+$font-family-display: 'Nunito', 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+// Radii
+$radius-card: 12px;
+$radius-fee-card: 14px;
+$radius-modal: 16px;
+$radius-pill: 999px;
+$radius-close: 4px;
+
+// Spacing
+$space-xs: 4px;
+$space-sm: 8px;
+$space-md: 16px;
+$space-lg: 20px;
+$space-xl: 24px;
+
+// Shadows
+$shadow-card: 0 8px 24px rgba(34, 41, 66, 0.08);
+$shadow-fee-card: 0 14px 30px rgba(114, 9, 213, 0.24);
+$shadow-modal: 0 18px 44px rgba(30, 34, 46, 0.22);
+$shadow-cta-pill: 0 4px 12px rgba(20, 12, 46, 0.16);

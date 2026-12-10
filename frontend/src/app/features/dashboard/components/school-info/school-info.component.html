@@ -1,0 +1,10 @@
+<header class="school-banner" data-testid="school-header">
+  <div class="school-banner__content">
+    <div class="school-banner__logo" aria-hidden="true">
+      @if (school.logoUrl) {
+        <img [src]="school.logoUrl" [alt]="school.name + ' logo'" />
+      }
+    </div>
+    <h1 class="school-banner__name" data-testid="school-name">{{ school.name }}</h1>
+  </div>
+</header>

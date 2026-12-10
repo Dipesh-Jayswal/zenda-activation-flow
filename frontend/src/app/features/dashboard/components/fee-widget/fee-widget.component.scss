@@ -1,0 +1,183 @@
+@use '../../../../../styles/tokens' as *;
+
+.fee-card {
+  position: relative;
+  margin: $space-md $space-md 0;
+  padding: 24px 22px 24px;
+  border-radius: $radius-fee-card;
+  background: $zenda-fee-gradient;
+  color: $text-on-brand;
+  overflow: hidden;
+  box-shadow: $shadow-fee-card;
+  font-family: $font-family-display;
+
+  &__seal {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 35px;
+    height: 35px;
+    z-index: 2;
+
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  }
+
+  &__watermark {
+    position: absolute;
+    right: -4px;
+    bottom: -10px;
+    width: 188px;
+    height: 160px;
+    opacity: 1;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  &__headline {
+    position: relative;
+    z-index: 2;
+    margin: 0 36px 10px 0;
+    max-width: 220px;
+    font-family: $font-family-display;
+    font-size: clamp(20px, 5.8vw, 24px);
+    font-weight: 700;
+    line-height: 123.19%;
+    color: $text-on-brand;
+  }
+
+  &__rate-row {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  &__rate {
+    font-family: $font-family-display;
+    font-size: clamp(58px, 16.5vw, 72px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+
+  &__rate-copy {
+    display: flex;
+    flex-direction: column;
+    font-family: $font-family-display;
+    font-size: clamp(15px, 4.2vw, 18px);
+    font-weight: 700;
+    line-height: 111.19%;
+
+    strong {
+      font-weight: 700;
+    }
+
+    span {
+      font-weight: 700;
+    }
+  }
+
+  &__footer {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__amount-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__amount-label {
+    font-family: $font-family-display;
+    font-size: clamp(15px, 4.2vw, 18px);
+    font-weight: 700;
+    line-height: 123.19%;
+    margin-bottom: 1px;
+  }
+
+  &__amount {
+    font-family: $font-family-display;
+    font-size: clamp(26px, 7.6vw, 33px);
+    font-weight: 800;
+    line-height: 123.19%;
+    white-space: nowrap;
+  }
+
+  &__cta {
+    appearance: none;
+    border: none;
+    border-radius: 29px;
+    width: clamp(136px, 36vw, 150px);
+    height: 50px;
+    padding: 0 16px;
+    background-color: $bg-surface;
+    color: #444859;
+    font-family: $font-family-base;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    white-space: nowrap;
+
+    &:hover {
+      background-color: #f9fafb;
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+
+    &:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+  }
+
+  &__status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 29px;
+    min-width: clamp(144px, 38vw, 156px);
+    height: 50px;
+    padding: 0 16px;
+    font-family: $font-family-base;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 22px;
+    letter-spacing: 0;
+    white-space: nowrap;
+    flex-shrink: 0;
+
+    &--activated {
+      background-color: $bg-surface;
+      color: #444859;
+      box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+  }
+}

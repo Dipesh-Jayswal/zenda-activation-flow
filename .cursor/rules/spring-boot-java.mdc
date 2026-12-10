@@ -1,0 +1,15 @@
+---
+description: Spring Boot, Java 17, and REST API standards for Zenda backend
+globs: backend/src/**/*.java, backend/src/**/*.yml
+alwaysApply: false
+---
+
+# Spring Boot & Java Coding Standards
+
+- Maintain strict layering: `controller -> service (interface + impl) -> repository -> entity`.
+- Controllers must contain no business logic and must delegate to `@Service` beans.
+- Never expose JPA `@Entity` classes directly in controller inputs or outputs; use Java `record` DTOs and dedicated mappers.
+- Use `@Transactional(readOnly = true)` for reads and `@Transactional` for writes.
+- Validate all incoming payloads with `@Valid` and custom Jakarta Bean Validation annotations (`@ValidPhone`, `@ValidEmailCom`, `@ValidPan`).
+- Handle exceptions centrally in `@RestControllerAdvice` (`GlobalExceptionHandler`) returning consistent `ApiErrorResponse` JSON with accurate HTTP status codes (`200`, `201`, `400`, `404`, `409`).
+- Never log sensitive PAN numbers or phone numbers.

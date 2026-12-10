@@ -1,0 +1,37 @@
+<section class="student-card" aria-label="Student Profile" data-testid="student-profile">
+  <div class="student-card__avatar">
+    <img
+      [src]="student.avatarUrl || 'assets/images/student-avatar.png'"
+      [alt]="student.fullName"
+    />
+  </div>
+  <div class="student-card__info">
+    <h2 class="student-card__name" data-testid="student-name">{{ student.fullName }}</h2>
+    <div class="student-card__grade" data-testid="student-grade">
+      <svg
+        class="student-card__grade-icon"
+        width="10"
+        height="13"
+        viewBox="0 0 10 13"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <mask id="stroke0_2_21" fill="white">
+          <path
+            d="M0 0.0990093C0 0.0443276 0.0443282 0 0.0990099 0H9.90099C9.95567 0 10 0.0443282 10 0.0990099V5C10 7.76142 7.76142 10 5 10V10C2.23858 10 0 7.76142 0 5V0.0990093Z"
+          />
+        </mask>
+        <path
+          d="M5 10V10C7.76142 10 10 7.76142 10 5V0.0990099C10 0.0443282 9.95567 0 9.90099 0H0.0990099C0.0443282 0 0 0.0443276 0 0.0990093V5C0 7.76142 2.23858 10 5 10Z"
+          stroke-width="2"
+          stroke="#757B8F"
+          mask="url(#stroke0_2_21)"
+        />
+        <path d="M5 9.60593V12.5" stroke="#757B8F" />
+        <path d="M2 12.5H8.53658" stroke-linecap="round" stroke="#757B8F" />
+      </svg>
+      <span>{{ student.grade }}</span>
+    </div>
+  </div>
+</section>

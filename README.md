@@ -68,7 +68,9 @@ zenda_pr_v2/
 ├── database/
 │   ├── schema.sql               # MySQL DDL
 │   └── sample-data.sql          # Initial student, school & fee seed records
-├── docs/screenshots/            # Verified live browser screenshots
+├── docs/
+│   ├── zenda-activation-flow-demo.mp4  # Recorded end-to-end live walkthrough video
+│   └── screenshots/                    # Verified live browser screenshots
 ├── AGENTS.md
 ├── .env.example
 └── README.md
@@ -293,10 +295,11 @@ Covers validator unit specs, modal component interaction/validation/tick specs, 
 
 ---
 
-## Screenshots
+## Screenshots & Demo Video
 
 Captured from the live running Angular + Spring Boot + MySQL application in Google Chrome:
 
+- **End-to-End Walkthrough Video (MP4, 23.8s)**: [zenda-activation-flow-demo.mp4](docs/zenda-activation-flow-demo.mp4) *(dashboard -> validation errors -> Cancel -> valid green ticks -> Activate Now -> MySQL persistence across browser refresh)*
 - **Initial Mobile Dashboard**: [01-dashboard-initial-mobile.png](docs/screenshots/01-dashboard-initial-mobile.png)
 - **Modal Validation Errors**: [02-modal-validation-errors.png](docs/screenshots/02-modal-validation-errors.png)
 - **Modal Valid Inputs & Green Ticks**: [03-modal-valid-ticks.png](docs/screenshots/03-modal-valid-ticks.png)

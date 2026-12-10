@@ -98,6 +98,35 @@ export class DashboardComponent implements OnInit {
     this.modalApiError = null;
     this.modalFieldErrors = {};
     this.cdr.markForCheck();
+
+    if (this.dashboard) {
+      this.syncPersistedStatus();
+    }
+  }
+
+  private syncPersistedStatus(): void {
+    const status$ = this.activationService.getStatus(this.studentId);
+    if (!status$) {
+      return;
+    }
+
+    status$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (statusRes) => {
+          if (this.dashboard && (statusRes.activated || statusRes.status === 'ACTIVATED')) {
+            this.dashboard = {
+              ...this.dashboard,
+              activationStatus: 'ACTIVATED',
+              activatedAt: statusRes.activatedAt ?? this.dashboard.activatedAt
+            };
+            this.cdr.markForCheck();
+          }
+        },
+        error: () => {
+          // Keep current dashboard view intact if background status check fails on cancel.
+        }
+      });
   }
 
   handleActivationSubmit(payload: ActivationRequest): void {

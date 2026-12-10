@@ -38,6 +38,14 @@ describe('DashboardComponent', () => {
   beforeEach(async () => {
     dashboardServiceSpy = jasmine.createSpyObj('DashboardService', ['getDashboard']);
     activationServiceSpy = jasmine.createSpyObj('ActivationService', ['activate', 'getStatus']);
+    activationServiceSpy.getStatus.and.returnValue(
+      of({
+        studentId: 1,
+        activated: false,
+        status: 'NOT_ACTIVATED',
+        activatedAt: null
+      })
+    );
 
     await TestBed.configureTestingModule({
       imports: [DashboardComponent],
@@ -80,7 +88,32 @@ describe('DashboardComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-testid="activation-modal"]')).toBeNull();
     expect(activationServiceSpy.activate).not.toHaveBeenCalled();
+    expect(activationServiceSpy.getStatus).toHaveBeenCalledWith(1);
     expect(fixture.nativeElement.querySelector('[data-testid="activate-now-btn"]')).toBeTruthy();
+  });
+
+  it('should show ACTIVATED after Cancel if backend reports activation is already persisted', () => {
+    dashboardServiceSpy.getDashboard.and.returnValue(of(baseDashboard));
+    activationServiceSpy.getStatus.and.returnValue(
+      of({
+        studentId: 1,
+        activated: true,
+        status: 'ACTIVATED',
+        activatedAt: '2026-12-09T18:00:00Z'
+      })
+    );
+
+    const fixture = createComponent();
+    fixture.nativeElement.querySelector('[data-testid="activate-now-btn"]').click();
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('[data-testid="modal-cancel-btn"]').click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[data-testid="activation-modal"]')).toBeNull();
+    expect(activationServiceSpy.activate).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('[data-testid="activated-badge"]')?.textContent).toContain('ACTIVATED');
+    expect(fixture.nativeElement.querySelector('[data-testid="activate-now-btn"]')).toBeNull();
   });
 
   it('should update status to ACTIVATED, show PAN card name, and close modal on successful activation', () => {
